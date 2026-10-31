@@ -95,16 +95,18 @@ Shader "Custom/URP_LightBeam"
                 float topToBottomY = 1.0 - input.uv.y;
                 float topFade = smoothstep(topToBottomY - 0.15, topToBottomY, _Progress);
 
-                float centerGradient = sin(input.uv.x * 3.14159265);
+                // --- 修正箇所 1: max(0.0, ...) を追加して負の値を防ぐ ---
+                float centerGradient = max(0.0, sin(input.uv.x * 3.14159265));
                 centerGradient = pow(centerGradient, 3.0);
 
-                float verticalGradient = pow(1.0 - input.uv.y, 1.5) * smoothstep(0.0, 0.05, input.uv.y);
+                float verticalGradient = pow(max(0.0, 1.0 - input.uv.y), 1.5) * smoothstep(0.0, 0.05, input.uv.y);
 
                 float2 noiseUV = float2(input.uv.x * 10.0, input.uv.y * 2.0 - _Time.y * _Speed);
                 float n = noise(noiseUV) * 0.5 + 0.5;
 
+                // --- 修正箇所 2: saturate または max(0.0, ...) でガード ---
                 float fresnel = 1.0 - saturate(dot(normalize(input.normalWS), normalize(input.viewDirWS)));
-                fresnel = pow(fresnel, 2.0);
+                fresnel = pow(max(0.0, fresnel), 2.0);
 
                 float alpha = centerGradient * verticalGradient * n * fresnel * topFade * depthFade;
 
