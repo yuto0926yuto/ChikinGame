@@ -1,15 +1,8 @@
 fileFormatVersion: 2
-guid: d3c916fcb64df574eb92c833ed359775
+guid: 532aa3de014fc3d44822c2f18266d8eb
 NativeFormatImporter:
   externalObjects: {}
-  mainObjectFileID: 9100000
+  mainObjectFileID: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 260727
-  packageName: Animals FREE - Animated Low Poly 3D Models
-  packageVersion: 2.3
-  assetPath: Assets/ithappy/Animals_FREE/Animations/Animation_Controllers/Chicken.controller
-  uploadId: 785724
