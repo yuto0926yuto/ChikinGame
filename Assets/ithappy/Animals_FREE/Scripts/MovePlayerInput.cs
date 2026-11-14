@@ -43,6 +43,12 @@ namespace ithappy.Animals_FREE
             m_Mover = GetComponent<CreatureMover>();
         }
 
+        public void Start()
+        {
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+
         private void Update()
         {
             GatherInput();
