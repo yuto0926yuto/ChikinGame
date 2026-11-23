@@ -281,9 +281,10 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("[GameManager] ★演出開始: Emissionマックスカメラの処理を開始します");
 
-        // ① 切り替え時のブレンド設定を Cut（即時切り替え）にし、CinemachineBrain を起動
+        // 真っ黒になってからカメラ切替
         if (brain != null)
         {
+            // ① ブレンド設定を「即時切り替え（Cut）」にリセットする
             brain.DefaultBlend = new CinemachineBlendDefinition(
                 CinemachineBlendDefinition.Styles.Cut,
                 0f
@@ -291,16 +292,17 @@ public class GameManager : MonoBehaviour
             brain.enabled = true;
         }
 
-        // ② イベントカメラの Priority を上げてアクティブ化（MirrorReflector と同じ優先度設定にする）
-        emissionMaxCamera.gameObject.SetActive(true);
+        if (clearCamera != null)
+        {
+            // ② 一旦OFF→ONにすることでCinemachineに「最新アクティブカメラ」として強制認識させる
+            clearCamera.gameObject.SetActive(false);
+            clearCamera.gameObject.SetActive(true);
 
-        // Cinemachine 3.x の場合は .Priority.Value = 20;（または 100）
-        emissionMaxCamera.Priority = 20;
-
-        Debug.Log("[GameManager] Emissionマックス時のカメラに切り替えました");
-
-        // ③ 2秒間演出カメラを維持
-        yield return new WaitForSeconds(2f);
+            // ③ Cinemachine 3.x 用の優先度指定（もしエラーが出る場合は clearCamera.Priority = 200; のままにしてください）
+            var p = clearCamera.Priority;
+            p.Value = 200;
+            clearCamera.Priority = p;
+        }
 
         // ④ カメラを戻す
         emissionMaxCamera.Priority = 0;
@@ -495,7 +497,7 @@ public class GameManager : MonoBehaviour
         if (clearCamera != null)
         {
             clearCamera.gameObject.SetActive(true);
-            clearCamera.Priority = 100;
+            clearCamera.Priority = 200;
         }
 
         // 暗転中に待機
@@ -537,7 +539,7 @@ public class GameManager : MonoBehaviour
             clearCamera.Priority = 10;
 
             nextCamera.gameObject.SetActive(true);
-            nextCamera.Priority = 100;
+            nextCamera.Priority = 200;
         }
 
         // nextCameraに移動してから5秒待つ（2秒 + 3秒に分割）
@@ -635,6 +637,23 @@ public class GameManager : MonoBehaviour
 
         Debug.Log("全ギミッククリア＋Mirror演出終了");
 
+        StartCoroutine(PlayClearSequence());
+    }
+
+    // ★デバッグ用：条件（ミラー演出など）を無視してクリア演出を強制実行する
+    public void DebugForceClearSequence()
+    {
+        if (clearSequenceStarted) return;
+
+        // 念のため3つのオブジェクトも見た目を光らせておく
+        SetEmissionToIntensity3(intensityObject1);
+        SetEmissionToIntensity3(intensityObject2);
+        SetEmissionToIntensity3(intensityObject3);
+
+        allGimmicksCleared = true;
+        clearSequenceStarted = true;
+
+        Debug.Log("[GameManager] 【デバッグ】クリア演出を強制開始します！");
         StartCoroutine(PlayClearSequence());
     }
 }

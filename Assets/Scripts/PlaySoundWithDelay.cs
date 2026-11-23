@@ -311,10 +311,12 @@ public class PlaySoundWithDelay : MonoBehaviour
     {
         if (IsTarget(other.gameObject))
         {
-            // ★ 追加: すでに効果が発動済みの場合は、色の再計算や上書きを行わない
             if (isLightbulbEffectActive) return;
 
             contactCount++;
+
+            // ★追加：発光エフェクトを有効化する「前」に、基準の色を hitColor（黄色）に書き換えておく！
+            emissionColor = hitColor;
 
             // 発光エフェクトを有効化
             ActivateLightbulbEffect();

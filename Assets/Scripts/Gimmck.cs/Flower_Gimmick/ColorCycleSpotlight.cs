@@ -25,6 +25,7 @@ public class ColorCycleSpotlight : MonoBehaviour
 
     private void Awake()
     {
+        isFlowerCenterWhite = false;
         // リストに自身を登録
         if (!allSpotlights.Contains(this))
         {
